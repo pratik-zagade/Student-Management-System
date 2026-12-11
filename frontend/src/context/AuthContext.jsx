@@ -6,7 +6,19 @@ const AuthContext = createContext();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
     const savedUser = localStorage.getItem('sms_user');
-    return savedUser ? JSON.parse(savedUser) : null;
+
+if (!savedUser || savedUser === 'undefined' || savedUser === 'null') {
+  localStorage.removeItem('sms_user');
+  return null;
+}
+
+try {
+  return JSON.parse(savedUser);
+} catch (error) {
+  console.error('Invalid saved user data:', error);
+  localStorage.removeItem('sms_user');
+  return null;
+}
   });
   const [token, setToken] = useState(() => localStorage.getItem('sms_token') || null);
   const [loading, setLoading] = useState(true);
